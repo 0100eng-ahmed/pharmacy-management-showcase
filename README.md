@@ -1,83 +1,97 @@
-# Pharmacy Management System
+# Pharmacy Management System V3
 
-A pharmacy management product built as **two separate applications** for two different roles: a Windows Desktop POS for daily pharmacy operations and an independent Android Owner App for remote business monitoring.
+A professional showcase of a pharmacy operations platform built around a **Windows Desktop Point of Sale (POS)** and a companion **Android Owner App**. The system combines daily sales and inventory workflows with cloud-connected business monitoring.
 
-> **Showcase repository:** This repository presents the product and its capabilities. It does not contain the application's source code or private configuration.
+> **Showcase repository:** this repository contains project documentation and selected product screenshots only. It intentionally does not publish the application's source code, database files, Firebase configuration, credentials, or deployment secrets.
 
 ## Product overview
 
-The product is delivered as two distinct applications:
+The platform is delivered as two separate applications with distinct responsibilities:
 
-### 1. Windows Desktop POS
+### 1. Windows Desktop — Point of Sale
 
-The primary application used inside the pharmacy for daily work.
+The desktop application is designed for the pharmacy counter. Staff can search the medicine catalogue, add items to the current basket, review the sale, apply eligible discounts, and choose a payment method. A dedicated review and confirmation step helps prevent an invoice from being finalized before the user confirms it.
 
-- Point-of-sale and sales management.
-- Medicine and product inventory workflows.
-- Local-first operation using an on-device SQLite database.
-- Desktop interface packaged with Electron.
+### 2. Inventory and expiry management
 
-### 2. Android Owner App
+The inventory workspace brings stock information into one place. It presents medicine and batch details such as available quantity, unit cost, expiry date, and sale eligibility. Expired and near-expiry batches are highlighted so they can be identified during routine stock checks. The interface also provides a workflow for adding a medicine to the catalogue.
 
-A **standalone mobile application**, separate from the Windows POS. It is intended for the pharmacy owner and provides read-only access to selected business information and dashboard snapshots.
+### 3. Android Owner App
 
-- Independent Android application.
-- Owner-focused business overview and performance snapshots.
-- Receives selected data synchronized from the Desktop POS through Firebase / Cloud Firestore.
-- Does not act as the desktop POS or replace its operational workflows.
-
-## How the two apps work together
-
-The applications are separate products with different responsibilities. The Windows Desktop POS remains the operational system and stores its primary data locally. Selected information is synchronized to Firebase / Cloud Firestore so the standalone Android Owner App can display it.
-
-```text
-Windows Desktop POS                 Standalone Android Owner App
-(Pharmacy operations)               (Owner visibility / read-only)
-         |                                      ^
-         | Selected business data              |
-         v                                      |
-              Firebase / Cloud Firestore
-```
+The companion Android app is focused on owner oversight rather than cashier operations. Its dashboard presents key business indicators, including daily and monthly sales, returns, net monthly profit, open and overdue receivables, and sales analytics. The owner can review trends and the most requested products from a phone without using the desktop POS.
 
 ## Core capabilities
 
-- Sales and point-of-sale workflows.
-- Inventory and medicine stock management.
-- Business dashboards and visual analytics.
-- Local-first desktop data storage.
-- Separate owner-facing Android experience.
-- Cloud synchronization of selected business snapshots.
-- Arabic, right-to-left user experience.
-
-## Technology overview
-
-| Component | Technologies |
-|---|---|
-| Windows Desktop POS | Electron, React, TypeScript |
-| Desktop local storage | SQLite |
-| Android Owner App | Android, Capacitor |
-| Cloud synchronization | Firebase Authentication, Cloud Firestore |
-| Build tooling and UI | Vite, Tailwind CSS, Recharts, Motion |
-
-## Project highlights
-
-This project demonstrates:
-
-- Building and maintaining two separate applications with distinct user roles.
-- Developing a Windows desktop POS with local-first data storage.
-- Developing an independent Android application for owner access.
-- Synchronizing selected business data through cloud services.
-- Designing business dashboards and Arabic RTL user interfaces.
+- **Point of sale:** medicine lookup, basket management, discounts, payment selection, and sale review before confirmation.
+- **Inventory control:** medicine catalogue, stock quantities, batch details, and cost information.
+- **Expiry monitoring:** expiry-date visibility with indicators for expired and near-expiry stock.
+- **Owner dashboard:** sales, returns, net profit, receivables, and business performance summaries.
+- **Analytics:** visual sales trends and product-demand insights in the owner experience.
+- **Offline-first desktop workflow:** core desktop operations use local persistence rather than depending on a constant internet connection.
+- **Cloud-connected monitoring:** selected business information is synchronized through Firebase for the separate owner app.
 
 ## Screenshots
 
-Current, verified screenshots of **both the latest Windows Desktop POS and the standalone Android Owner App** will be added here. Older screenshots have intentionally been removed because they do not represent the current separated-app release.
+The screenshots below show selected interfaces from V3. Account and workspace identifiers have been obscured for public display.
 
-## Repository scope
+### Desktop point of sale
 
-This is a curated presentation repository. It contains project documentation and approved showcase media only. It intentionally excludes source code, credentials, database files, Firebase security rules, and private deployment configuration.
+![Desktop point-of-sale screen](screenshots/desktop-pos.webp)
+
+### Inventory and expiry management
+
+![Inventory and expiry management screen](screenshots/desktop-inventory-expiry.webp)
+
+### Android owner dashboard
+
+![Android owner dashboard](screenshots/android-owner-dashboard.webp)
+
+## Architecture overview
+
+The platform uses a local-first desktop workflow with a separate cloud-connected owner experience:
+
+~~~mermaid
+flowchart LR
+    Staff[Pharmacy staff] --> POS[Windows Desktop POS<br/>Electron]
+    POS --> LocalDB[(Local SQLite database)]
+    LocalDB --> Sync[Cloud synchronization]
+    Sync --> Firebase[Firebase Authentication<br/>and Cloud Firestore]
+    Firebase --> Owner[Android Owner App<br/>Capacitor]
+    Owner --> OwnerView[Remote business dashboard]
+~~~
+
+- The **desktop POS** uses a local SQLite database for operational data and can continue its core workflow without relying on a constant internet connection.
+- **Firebase Authentication and Cloud Firestore** provide the cloud layer used by the connected owner experience.
+- The **Android Owner App** consumes synchronized business information and presents it in a mobile dashboard. It is separate from the desktop cashier workflow and is intended for read-only monitoring.
+
+## Technology stack
+
+| Area | Technologies |
+|---|---|
+| User interface | React 19, TypeScript, Tailwind CSS 4 |
+| Desktop application | Electron 45, Node.js, SQLite (node:sqlite) |
+| Android application | Capacitor 8, Android |
+| Cloud services | Firebase Authentication, Cloud Firestore |
+| Backend/runtime services | Node.js, Express |
+| Charts and interaction | Recharts, Motion, Lucide |
+| Build tooling | Vite |
+
+## Engineering highlights
+
+- **Offline-first operation:** core desktop workflows use local persistence instead of requiring every action to round-trip to a cloud service.
+- **Separation of responsibilities:** the desktop application handles pharmacy operations, while the Android app focuses on owner-level monitoring.
+- **Persistent local data:** the desktop application is designed to keep its SQLite database outside the installed application bundle so normal application updates do not replace operational data.
+- **Safer sale completion:** the POS includes a review and confirmation step before a sale is finalized.
+- **Operational visibility:** stock expiry indicators and business analytics help surface information that needs attention.
+
+## Repository scope and privacy
+
+This public repository is intentionally a **product presentation**, not a source-code distribution. It contains documentation and approved showcase screenshots only. It excludes application source code, Firebase project configuration, authentication secrets, signing keys, local databases, and internal deployment instructions.
+
+For questions about the product or a technical walkthrough, please use the contact details on the repository owner's GitHub profile.
 
 ---
 
-**Platforms:** Windows Desktop POS + standalone Android Owner App  
-**Product focus:** Pharmacy operations, inventory, sales, and owner business visibility
+**Project:** Pharmacy Management System V3  
+**Platforms:** Windows Desktop and Android  
+**Focus:** Point of Sale · Inventory · Expiry Tracking · Owner Analytics · Cloud Synchronization
