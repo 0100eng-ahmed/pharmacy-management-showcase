@@ -1,0 +1,49 @@
+name: Restore original POS screenshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'upload_chunks/**'
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out showcase
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Reassemble exact original image
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64, hashlib
+          paths = sorted(Path("upload_chunks").glob("part*.b64"))
+          assert len(paths) == 96, f"Expected 96 chunks, found {len(paths)}"
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in paths)
+          raw = base64.b64decode(encoded, validate=True)
+          assert len(raw) == 71336, f"Unexpected image size: {len(raw)}"
+          digest = hashlib.sha256(raw).hexdigest()
+          assert digest == "52bcc3a9b4d7aa1c0eb1cacc33264fb6fb3bdd5ca1f5d4c2d0a3b4bf4daef3e6", digest
+          output = Path("screenshots/desktop-pos.webp")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_bytes(raw)
+          print(f"Restored {output}, {len(raw)} bytes, SHA-256 {digest}")
+          PY
+
+      - name: Commit image and remove transfer files
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf upload_chunks .github/workflows/restore-original-pos.yml
+          git add -A
+          git commit -m "Restore original full-resolution desktop POS screenshot"
+          git push origin HEAD:main
