@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'upload_chunks/**'
+      - 'upload_chunks/READY'
 
 permissions:
   contents: write
