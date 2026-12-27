@@ -1,4 +1,4 @@
-# Pharmacy Management System V3
+# Pharmacy Management System 
 
 A professional showcase of a pharmacy operations platform built around a **Windows Desktop Point of Sale (POS)** and a companion **Android Owner App**. The system combines daily sales and inventory workflows with cloud-connected business monitoring.
 
